@@ -43,7 +43,7 @@ trait IbanTrait
          */
         $parsedIban = strtr($parsedIban, $this->characterMap);
 
-        return bcmod($parsedIban, '97') === '1';
+        return bcmod($parsedIban, '97', 0) === '1';
     }
 
     /**

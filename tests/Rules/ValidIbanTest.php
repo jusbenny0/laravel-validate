@@ -136,6 +136,23 @@ class ValidIbanTest extends TestCase
         }
     }
 
+    public function test_iban_checksum_is_independent_of_bcmath_scale()
+    {
+        $rules = ['iban' => [new ValidIban]];
+        $previousScale = bcscale(2);
+
+        try {
+            $valid = ['iban' => 'DE89370400440532013000'];
+            $invalid = ['iban' => 'DE88370400440532013000'];
+
+            $this->assertTrue($this->app['validator']->make($valid, $rules)->passes());
+            $this->assertFalse($this->app['validator']->make($invalid, $rules)->passes());
+            $this->assertSame(2, bcscale());
+        } finally {
+            bcscale($previousScale);
+        }
+    }
+
     /**
      * Test IBAN is valid with passing a single country.
      */
